@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SteamHour — Giriş</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <p class="eyebrow">DOCKER CONTROL DECK</p>
+      <h1>SteamHour</h1>
+      <p class="login-copy">Steam oturumunu ve oyun saatlerini tek panelden yönet.</p>
+      <form id="login-form" class="login-form">
+        <label>
+          <span>Kullanıcı adı</span>
+          <input id="username" name="username" autocomplete="username" required autofocus>
+        </label>
+        <label>
+          <span>Panel parolası</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button class="primary-button" type="submit">Panele gir</button>
+      </form>
+      <p class="secure-note"><span></span> Yalnızca özel sunucu bağlantın üzerinden eriş.</p>
+    </section>
+  </main>
+  <script src="/static/login.js" defer></script>
+</body>
+</html>
