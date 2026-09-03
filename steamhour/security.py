@@ -98,6 +98,22 @@ class DashboardAuth:
         return hmac.compare_digest(supplied_token, self.csrf_token(session_token))
 
 
+class BearerTokenAuth:
+    def __init__(self, token_file: Path, *, minimum_length: int = 32) -> None:
+        token = read_secret(token_file)
+        if len(token) < minimum_length:
+            raise ValueError("Remote API token is too short")
+        self._token = token
+
+    def verify(self, authorization: str | None) -> bool:
+        if not authorization:
+            return False
+        scheme, separator, supplied_token = authorization.partition(" ")
+        if not separator or scheme.lower() != "bearer" or not supplied_token:
+            return False
+        return hmac.compare_digest(supplied_token.strip(), self._token)
+
+
 class LoginRateLimiter:
     def __init__(self, max_failures: int = 5, window_seconds: int = 300) -> None:
         self.max_failures = max_failures

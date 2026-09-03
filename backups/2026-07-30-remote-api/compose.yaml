@@ -1,0 +1,30 @@
+services:
+  steamhour:
+    build:
+      context: .
+    container_name: steamhour
+    env_file:
+      - config.env
+    ports:
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    volumes:
+      - ./state:/state
+      - ./secrets/steam_password:/run/secrets/steam_password:ro
+      - ./secrets/dashboard_password:/run/secrets/dashboard_password:ro
+    networks:
+      - default
+      - nginx-proxy-manager
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  nginx-proxy-manager:
+    external: true

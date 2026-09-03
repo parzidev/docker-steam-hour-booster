@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kalıcı Steam profil kimlikleri ve görünür oyun kütüphanesi.">
+  <meta name="theme-color" content="#07111f">
+  <meta property="og:title" content="Steam Kullanıcısı — Parzi Steam Tools">
+  <meta property="og:description" content="Steam kimlik biçimleri ve görünür oyun kütüphanesi.">
+  <meta property="og:type" content="profile">
+  <meta property="og:image" content="https://steam.parzi.dev/static/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Steam Kullanıcısı — Parzi Steam Tools</title>
+  <link rel="stylesheet" href="/static/app.css?v=20260730-3">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Parzi Steam Tools ana sayfa">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span><strong>PARZI</strong><small>STEAM TOOLS</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Ana menü">
+      <a href="/">ID Bulucu</a>
+      <a id="nav-profile-link" href="#">Profil</a>
+      <a id="nav-games-link" href="#">Oyunlar</a>
+      <a class="hour-link" href="/hour/"><span class="live-dot"></span> Hour Booster</a>
+    </nav>
+    <div id="account-area" class="account-area">
+      <a id="steam-login" class="steam-login" href="/auth/steam">
+        <img src="https://community.akamai.steamstatic.com/public/images/signinthroughsteam/sits_02.png" alt="Steam ile giriş yap">
+      </a>
+    </div>
+  </header>
+
+  <main class="user-main">
+    <section class="user-hero">
+      <div class="breadcrumb">
+        <a href="/">Steam Tools</a><span>/</span><span>Kullanıcı</span><span>/</span><strong id="breadcrumb-id">—</strong>
+      </div>
+      <p class="eyebrow">KALICI STEAM KULLANICI SAYFASI</p>
+      <h1 id="user-page-title">Steam profili</h1>
+      <p id="canonical-path" class="canonical-path">/user/…</p>
+      <div class="endpoint-row">
+        <a id="page-profile-link" href="#">Profil görünümü</a>
+        <a id="page-games-link" href="#">Oyun görünümü</a>
+        <a id="api-profile-link" href="#" target="_blank">Profil API <span>↗</span></a>
+        <a id="api-games-link" href="#" target="_blank">Oyun API <span>↗</span></a>
+      </div>
+    </section>
+
+    <section id="user-loading" class="loading-panel" aria-live="polite">
+      <span class="spinner"></span>
+      <div>
+        <strong>Steam verileri yükleniyor</strong>
+        <small>Profil ve görünür oyunlar getiriliyor…</small>
+      </div>
+    </section>
+
+    <section id="user-error" class="user-error hidden" role="alert">
+      <strong>Bu kullanıcı sayfası yüklenemedi</strong>
+      <p id="user-error-copy"></p>
+      <a href="/">ID bulucuya dön</a>
+    </section>
+
+    <section id="user-content" class="user-content hidden">
+      <article class="profile-card">
+        <div class="profile-visual">
+          <img id="user-avatar" alt="">
+          <span id="user-state-dot" class="profile-state-dot"></span>
+        </div>
+        <div class="profile-copy">
+          <p class="eyebrow">OYUNCU PROFİLİ</p>
+          <div class="profile-title-row">
+            <h2 id="user-name">—</h2>
+            <span id="user-visibility" class="badge">—</span>
+          </div>
+          <p id="user-meta" class="profile-meta">—</p>
+          <div id="user-badges" class="profile-badges"></div>
+          <div class="profile-links">
+            <a id="steam-profile-link" class="text-link" target="_blank" rel="noreferrer">Steam profilini aç <span>↗</span></a>
+            <button id="copy-page-url" class="link-button" type="button">Sayfa adresini kopyala</button>
+          </div>
+        </div>
+        <div class="profile-stat">
+          <small>Toplam oyun</small>
+          <strong id="user-game-count">—</strong>
+          <span id="user-game-note">Kütüphane alınıyor</span>
+        </div>
+      </article>
+
+      <section class="identity-panel user-identity-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">STEAM ID DÖNÜŞTÜRÜCÜ</p>
+            <h2>Tüm kimlik biçimleri</h2>
+          </div>
+          <span class="copy-hint">Değere tıklayarak kopyala</span>
+        </div>
+        <div id="user-identity-grid" class="identity-grid"></div>
+      </section>
+
+      <section id="user-library" class="library-panel">
+        <div class="section-heading library-heading">
+          <div>
+            <p class="eyebrow">OYUN KÜTÜPHANESİ</p>
+            <h2 id="user-library-title">Oyunlar</h2>
+          </div>
+          <div class="library-controls">
+            <label class="compact-search">
+              <span class="sr-only">Oyunlarda ara</span>
+              <input id="user-game-filter" type="search" placeholder="Oyun ara…">
+            </label>
+            <select id="user-game-sort" aria-label="Oyun sıralaması">
+              <option value="playtime">En çok oynanan</option>
+              <option value="recent">Son iki hafta</option>
+              <option value="name">Ada göre</option>
+            </select>
+          </div>
+        </div>
+        <div id="user-privacy-message" class="privacy-message hidden">
+          <div class="lock-mark" aria-hidden="true">⌁</div>
+          <div>
+            <strong>Oyun ayrıntıları görünmüyor</strong>
+            <p id="user-privacy-copy"></p>
+            <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noreferrer">Steam gizlilik ayarlarını aç ↗</a>
+          </div>
+        </div>
+        <p class="privacy-footnote">Steam ile giriş, hesabın sana ait olduğunu doğrular; gizli oyun ayrıntılarını açmaz.</p>
+        <div id="user-games-grid" class="games-grid"></div>
+        <button id="user-show-more" class="secondary-button hidden" type="button">Daha fazla oyun göster</button>
+      </section>
+
+      <section class="api-panel">
+        <div>
+          <p class="eyebrow">JSON API</p>
+          <h2>Bu sayfanın verisini doğrudan kullan</h2>
+          <p>Profil ve oyun listesi, sabit ve kopyalanabilir JSON uçlarında sunulur.</p>
+        </div>
+        <div class="api-endpoints">
+          <button id="copy-profile-api" type="button"><small>PROFİL</small><strong id="profile-api-path">—</strong></button>
+          <button id="copy-games-api" type="button"><small>OYUNLAR</small><strong id="games-api-path">—</strong></button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span></span><span><strong>PARZI</strong><small>STEAM TOOLS</small></span></a>
+    <p>Steam tarafından desteklenmez veya Valve ile bağlantılı değildir.</p>
+    <a href="/hour/">Hour Booster</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/user.js?v=20260730-3" defer></script>
+</body>
+</html>

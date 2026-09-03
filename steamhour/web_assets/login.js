@@ -1,5 +1,7 @@
 const form = document.querySelector("#login-form");
 const errorBox = document.querySelector("#login-error");
+const basePath = document.querySelector('meta[name="app-base-path"]').content;
+const appPath = (path) => `${basePath}${path}`;
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -8,7 +10,7 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   button.textContent = "Giriş yapılıyor…";
   try {
-    const response = await fetch("/api/login", {
+    const response = await fetch(appPath("/api/login"), {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
@@ -20,7 +22,7 @@ form.addEventListener("submit", async (event) => {
       const payload = await response.json().catch(() => ({}));
       throw new Error(payload.detail || "Giriş başarısız");
     }
-    window.location.assign("/");
+    window.location.assign(appPath("/"));
   } catch (error) {
     errorBox.textContent = error.message;
     button.disabled = false;

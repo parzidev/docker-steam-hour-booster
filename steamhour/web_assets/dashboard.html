@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="__CSRF_TOKEN__">
+  <meta name="app-base-path" content="__BASE_PATH__">
   <title>SteamHour — Kontrol Paneli</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="__BASE_PATH__/static/app.css?v=20260902-2">
 </head>
 <body>
   <div class="app-shell">
@@ -17,6 +18,7 @@
       <nav>
         <a class="nav-item active" href="#overview">Genel bakış</a>
         <a class="nav-item" href="#games">Oyunlar</a>
+        <a class="nav-item" href="#achievements">Başarımlar</a>
         <a class="nav-item" href="#logs">Canlı kayıt</a>
       </nav>
       <div class="sidebar-foot">
@@ -100,6 +102,44 @@
         <div id="game-grid" class="game-grid" aria-live="polite"></div>
       </section>
 
+      <section id="achievements" class="section-block achievement-section">
+        <div class="section-heading achievement-heading">
+          <div>
+            <p class="eyebrow">ACHIEVEMENT VIEWER</p>
+            <h2>Başarım görüntüleyici</h2>
+            <p class="section-copy">Oyunun başarımlarını görüntüle. Bu sayfa sadece okuma amaçlıdır, Steam hesabında değişiklik yapmaz.</p>
+          </div>
+          <form id="achievement-game-form" class="achievement-game-form">
+            <label>
+              <span>Steam AppID</span>
+              <input id="achievement-app-id" inputmode="numeric" pattern="[0-9]+" placeholder="Örn. 367520" required>
+            </label>
+            <button class="primary-button" type="submit">Başarımları getir</button>
+          </form>
+        </div>
+
+        <div id="achievement-workspace" class="achievement-workspace hidden">
+          <div class="achievement-game-summary">
+            <img id="achievement-game-image" alt="" class="hidden">
+            <div>
+              <p class="eyebrow">SEÇİLİ OYUN</p>
+              <h3 id="achievement-game-name">—</h3>
+              <p id="achievement-progress">—</p>
+            </div>
+          </div>
+          <div class="achievement-toolbar">
+            <input id="achievement-search" type="search" placeholder="Başarım ara…" aria-label="Başarım ara">
+            <div class="achievement-filter-row">
+              <button id="filter-all" class="filter-button active" type="button">Tümü</button>
+              <button id="filter-unlocked" class="filter-button" type="button">Açık</button>
+              <button id="filter-locked" class="filter-button" type="button">Kilitli</button>
+            </div>
+          </div>
+          <div id="achievement-grid" class="achievement-grid" aria-live="polite"></div>
+        </div>
+        <p id="achievement-empty" class="empty-state">Başarımları görmek için bir Steam AppID gir. Steam servisi kapalıysa otomatik bağlanır.</p>
+      </section>
+
       <section id="logs" class="section-block log-section">
         <div class="section-heading">
           <div>
@@ -114,6 +154,6 @@
   </div>
 
   <div id="toast" class="toast" role="status"></div>
-  <script src="/static/app.js" defer></script>
+  <script src="__BASE_PATH__/static/app.js?v=20260902-2" defer></script>
 </body>
 </html>

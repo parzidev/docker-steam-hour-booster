@@ -1,17 +1,25 @@
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const basePath = document.querySelector('meta[name="app-base-path"]').content;
 const statusPill = document.querySelector("#status-pill");
 const guardPanel = document.querySelector("#guard-panel");
 const gameGrid = document.querySelector("#game-grid");
 const toast = document.querySelector("#toast");
+const achievementGrid = document.querySelector("#achievement-grid");
+const achievementWorkspace = document.querySelector("#achievement-workspace");
+const achievementEmpty = document.querySelector("#achievement-empty");
 let currentAppIds = [];
+let achievementAppId = null;
+let achievements = [];
+let achievementFilter = "all";
 let pollTimer;
+const appPath = (path) => `${basePath}${path}`;
 
 function api(path, options = {}) {
   const headers = {...(options.headers || {})};
   if (options.method && options.method !== "GET") headers["X-CSRF-Token"] = csrfToken;
-  return fetch(path, {...options, headers}).then(async (response) => {
+  return fetch(appPath(path), {...options, headers}).then(async (response) => {
     if (response.status === 401) {
-      window.location.assign("/login");
+      window.location.assign(appPath("/login"));
       throw new Error("Oturum sona erdi");
     }
     if (!response.ok) {
@@ -45,6 +53,7 @@ function stateLabel(state) {
     waiting_for_steam_guard: "Guard bekliyor",
     waiting_for_mobile_approval: "Mobil onay bekliyor",
     reconnecting: "Yeniden bağlanıyor",
+    session_conflict: "Başka Steam oturumu etkin",
     login_failed: "Giriş başarısız",
     authentication_failed: "Doğrulama başarısız",
     stopped: "Durduruldu",
@@ -103,6 +112,95 @@ function renderGames(apps, running) {
     card.append(body);
     gameGrid.append(card);
   }
+}
+
+function renderAchievements() {
+  const query = document.querySelector("#achievement-search").value.trim().toLocaleLowerCase("tr");
+  achievementGrid.replaceChildren();
+  let visibleCount = 0;
+  for (const achievement of achievements) {
+    const card = document.createElement("div");
+    card.className = `achievement-card${achievement.achieved ? " achieved" : ""}`;
+    const searchable = `${achievement.name} ${achievement.description || ""} ${achievement.api_name}`.toLocaleLowerCase("tr");
+    let hidden = query && !searchable.includes(query);
+    if (!hidden && (achievementFilter === "unlocked") && !achievement.achieved) hidden = true;
+    if (!hidden && (achievementFilter === "locked") && achievement.achieved) hidden = true;
+    if (hidden) { card.classList.add("filtered"); } else { visibleCount++; }
+
+    if (achievement.icon) {
+      const image = document.createElement("img");
+      image.src = achievement.icon;
+      image.alt = "";
+      image.loading = "lazy";
+      card.append(image);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "achievement-icon-placeholder";
+      placeholder.textContent = "★";
+      card.append(placeholder);
+    }
+
+    const copy = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = achievement.name;
+    const description = document.createElement("p");
+    description.textContent = achievement.description || (achievement.hidden ? "Gizli başarım" : achievement.api_name);
+    if (achievement.achieved && achievement.unlock_time) {
+      const date = document.createElement("p");
+      date.className = "achievement-date";
+      date.textContent = new Date(achievement.unlock_time * 1000).toLocaleDateString("tr-TR", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
+      copy.append(title, description, date);
+    } else {
+      copy.append(title, description);
+    }
+
+    const state = document.createElement("span");
+    state.className = `achievement-state${achievement.achieved ? " done" : ""}`;
+    state.textContent = achievement.achieved ? "AÇILDI" : "KİLİTLİ";
+    card.append(copy, state);
+    achievementGrid.append(card);
+  }
+  if (!visibleCount) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = achievementFilter !== "all"
+      ? "Bu filtreyle eşleşen başarım bulunamadı."
+      : "Bu oyun için Steam başarımı bulunamadı.";
+    achievementGrid.append(empty);
+  }
+}
+
+function showAchievementCatalog(data) {
+  achievementAppId = data.app_id;
+  achievements = data.achievements || [];
+  achievementFilter = "all";
+  document.querySelectorAll(".filter-button").forEach((btn) => btn.classList.remove("active"));
+  const allFilterBtn = document.querySelector("#filter-all");
+  if (allFilterBtn) allFilterBtn.classList.add("active");
+  const game = data.game || {};
+  document.querySelector("#achievement-game-name").textContent = game.name || `Steam App ${data.app_id}`;
+  const unlocked = achievements.filter((item) => item.achieved).length;
+  const pct = achievements.length ? Math.round((unlocked / achievements.length) * 100) : 0;
+  document.querySelector("#achievement-progress").textContent = `${unlocked} / ${achievements.length} başarım açık (${pct}%) · AppID ${data.app_id}`;
+  const image = document.querySelector("#achievement-game-image");
+  image.classList.toggle("hidden", !game.image);
+  if (game.image) image.src = game.image;
+  achievementEmpty.classList.remove("error-state");
+  achievementEmpty.classList.add("hidden");
+  achievementWorkspace.classList.remove("hidden");
+  renderAchievements();
+}
+
+async function loadAchievements(appId) {
+  achievementEmpty.textContent = "Steam'e bağlanılıyor ve başarımlar yükleniyor… Bu işlem ilk bağlantıda biraz sürebilir.";
+  achievementEmpty.classList.remove("error-state");
+  achievementEmpty.classList.remove("hidden");
+  achievementWorkspace.classList.add("hidden");
+  showAchievementCatalog(await api("/api/achievements/catalog", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({app_id: appId}),
+  }));
 }
 
 function updateView(data) {
@@ -201,10 +299,47 @@ document.querySelector("#show-add-game").addEventListener("click", () => {
 document.querySelector("#cancel-add-game").addEventListener("click", () => {
   document.querySelector("#add-game-form").classList.add("hidden");
 });
+document.querySelector("#achievement-game-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submitButton = event.currentTarget.querySelector("button[type='submit']");
+  const appId = Number(document.querySelector("#achievement-app-id").value);
+  if (!Number.isInteger(appId) || appId < 1) {
+    notify("Geçerli bir AppID gir.", "error");
+    return;
+  }
+  submitButton.disabled = true;
+  submitButton.textContent = "Bağlanıyor…";
+  try {
+    await loadAchievements(appId);
+  } catch (error) {
+    achievementEmpty.textContent = `Başarımlar yüklenemedi: ${error.message}`;
+    achievementEmpty.classList.add("error-state");
+    notify(error.message, "error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Başarımları getir";
+  }
+});
+document.querySelector("#achievement-search").addEventListener("input", renderAchievements);
+for (const btn of document.querySelectorAll(".filter-button")) {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-button").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    achievementFilter = btn.id.replace("filter-", "");
+    renderAchievements();
+  });
+}
+
+for (const link of document.querySelectorAll(".nav-item")) {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+    link.classList.add("active");
+  });
+}
 document.querySelector("#refresh-button").addEventListener("click", refresh);
 document.querySelector("#logout-button").addEventListener("click", async () => {
   await api("/api/logout", {method: "POST"});
-  window.location.assign("/login");
+  window.location.assign(appPath("/login"));
 });
 
 for (const button of document.querySelectorAll("[data-action]")) {
